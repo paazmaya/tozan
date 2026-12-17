@@ -43,3 +43,20 @@ tape('openSSLVersion - false when no version', (test) => {
 
   test.notOk(version, 'has no version');
 });
+
+tape('tozan stops when OpenSSL is unavailable', (test) => {
+  test.plan(1);
+
+  const originalPath = process.env.PATH;
+  process.env.PATH = '';
+  try {
+    test.notOk(tozan('tests', {
+      algorithm: 'sha1',
+      database: ':memory:',
+      ignoreDotFiles: false
+    }));
+  }
+  finally {
+    process.env.PATH = originalPath;
+  }
+});

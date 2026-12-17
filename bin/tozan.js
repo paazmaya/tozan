@@ -17,18 +17,8 @@ import optionator from 'optionator';
 import tozan from '../index.js';
 import constants from '../lib/constants.js';
 
-let pkg;
-
-try {
-  const packageJson = fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8');
-
-  pkg = JSON.parse(packageJson);
-}
-catch (error) {
-  console.error('Could not read/parse "package.json", quite strange...');
-  console.error(error);
-  process.exit(1);
-}
+const packageJson = fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+const pkg = JSON.parse(packageJson);
 
 const optsParser = optionator({
   prepend: `${pkg.name} [options] <directory>`,

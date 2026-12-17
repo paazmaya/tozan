@@ -9,6 +9,7 @@
 
 import tape from 'tape';
 import Better3 from 'better-sqlite3';
+import fs from 'node:fs';
 
 import constants from '../../lib/constants.js';
 import createDatabase, {
@@ -62,6 +63,7 @@ tape('createDatabase - creates file database when path provided', (test) => {
 
   test.ok(db, 'Creates file-based database');
   db.close();
+  fs.rmSync(dbPath, { force: true });
 });
 
 tape('createDatabase - handles different options', (test) => {
@@ -84,4 +86,27 @@ tape('createDatabase - creates table structure', (test) => {
 
   test.ok(info.length > 0, 'Table structure created');
   db.close();
+});
+
+tape('createDatabase migrates legacy table during connection', (test) => {
+  test.plan(1);
+
+  const path = 'test-legacy-migration.db';
+  const legacy = new Better3(path);
+  legacy.exec(`
+    CREATE TABLE files (
+      filepath TEXT PRIMARY KEY,
+      sha256 TEXT,
+      filesize INTEGER,
+      modified INTEGER
+    ) WITHOUT ROWID
+  `);
+  legacy.close();
+
+  const db = createDatabase(path);
+  const columns = db.pragma('table_info(files)');
+  db.close();
+  fs.rmSync(path, { force: true });
+
+  test.ok(columns.some((column) => column.name === 'hash'));
 });
