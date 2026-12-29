@@ -7,6 +7,8 @@
  * Licensed under the MIT license
  */
 
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {
   fileURLToPath
@@ -56,4 +58,29 @@ tape('findFiles - finds files under sub folder', (test) => {
   };
   const list = findFiles(__dirname, options);
   test.equal(list.length, 7);
+});
+
+tape('findFiles - avoids symbolic link directory cycles', (test) => {
+  test.plan(2);
+
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'tozan-find-files-'));
+  const filepath = path.join(directory, 'file.txt');
+
+  try {
+    fs.writeFileSync(filepath, 'data');
+    fs.symlinkSync('.', path.join(directory, 'loop'), 'dir');
+
+    const list = findFiles(directory, {
+      ignoreDotFiles: false
+    });
+
+    test.equal(list.length, 1, 'visits the real directory only once');
+    test.equal(list[0], filepath, 'returns the real file without symlink duplicates');
+  }
+  finally {
+    fs.rmSync(directory, {
+      recursive: true,
+      force: true
+    });
+  }
 });
