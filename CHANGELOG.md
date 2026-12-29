@@ -47,11 +47,11 @@ It follows the guidance from https://keepachangelog.com/en/1.0.0/.
 - Start using GitHub Actions, since Travis has now stricter limitations on usage
 - Update Node.js version to 15 (and later to 16 when possible) at Circle CI
 
-## `v5.1.1` (2020-05-21)
+## `v5.1.1` (2020-05-23)
 
 - `npm audit fix` and other security issue fixes on dependencies
 
-## `v5.0.0` (2020-06-03)
+## `v5.1.0` (2020-06-07)
 
 - Allow to specify table creation SQL phrase when used programmatically, see `lib/create-database.js` for `createDatabase()` methods second argument
 
