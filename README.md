@@ -56,16 +56,34 @@ The most recent major version has the similar output to the following:
 ```sh
 tozan [options] <directory>
 
-  -h, --help              Help and usage instructions
-  -V, --version           Version number
-  -D, --database String   SQLite database to use - default: :memory:
-  -H, --hash String       Hashing algorithm understood by OpenSSL - default: sha1
-  -i, --ignore-dot-files  Ignore files and directories that begin with a dot
+  -h, --help                   Help and usage instructions
+  -V, --version                Version number
+  -D, --database String        SQLite database to use - default: :memory:
+  -C, --check-integrity        Check files against an existing database without updating it
+  --original-directory String  Original directory in the database when checking recovered files
+  -H, --hash String            Hashing algorithm understood by OpenSSL - default: sha1
+  -i, --ignore-dot-files       Ignore files and directories that begin with a dot
 
-Version 6.0.0
+Version 8.0.0
 ```
 
 For more information on the possible database file options, [see `sqlite3` documentation for the `filename` parameter](https://github.com/JoshuaWise/better-sqlite3/wiki/API#new-databasepath-options).
+
+## Checking recovered files
+
+Use `--check-integrity` (`-C`) with the database and hash algorithm used for indexing.
+If the files were recovered to a different directory, give the old path with
+`--original-directory`. The original directory does not need to exist.
+
+```sh
+tozan -D photos.sqlite -H sha256 /old/photos
+tozan -C -D photos.sqlite -H sha256 --original-directory /old/photos /recovered/photos
+```
+
+This checks `/recovered/photos/trip/1.jpg` against the entry for `/old/photos/trip/1.jpg`.
+Only files found in the recovered directory are checked, so a partial recovery is fine.
+The database is opened read-only. The command exits with status 1 if a file is
+unlisted, unreadable or changed, or if there are no files to check.
 
 ## Using programmatically
 
@@ -82,10 +100,13 @@ import tozan from 'tozan';
 
 tozan('directory-for-scanning', {
   ignoreDotFiles: true, // Ignore files and directories that begin with a dot
-  algorithm: 'sha512' // Hash algorithm to use
+  algorithm: 'sha512', // Hash algorithm to use
   database: 'tozan-meta.sqlite' // Possible database file to be used with SQLite
 });
 ```
+
+Pass `checkIntegrity: true` and optionally `originalDirectory` to check files.
+The return value is `true` when all checked files match.
 
 Clearest example of the usage is in [the command line interface](./bin/tozan.js).
 

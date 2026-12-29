@@ -45,6 +45,17 @@ const optsParser = optionator({
       description: 'SQLite database to use'
     },
     {
+      option: 'check-integrity',
+      alias: 'C',
+      type: 'Boolean',
+      description: 'Check files against an existing database without updating it'
+    },
+    {
+      option: 'original-directory',
+      type: 'String',
+      description: 'Original directory in the database when checking recovered files'
+    },
+    {
       option: 'hash',
       alias: 'H',
       type: 'String',
@@ -98,7 +109,11 @@ catch {
 }
 
 // Fire away
-tozan(directory, {
+const success = tozan(directory, {
+  checkIntegrity: opts.checkIntegrity,
+  originalDirectory: opts.originalDirectory === undefined ?
+    undefined :
+    path.resolve(opts.originalDirectory),
   ignoreDotFiles: typeof opts.ignoreDotFiles === 'boolean' ?
     opts.ignoreDotFiles :
     false,
@@ -109,3 +124,7 @@ tozan(directory, {
     opts.database :
     null
 });
+
+if (!success) {
+  process.exitCode = 1;
+}

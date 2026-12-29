@@ -5,6 +5,7 @@ It follows the guidance from https://keepachangelog.com/en/1.0.0/.
 
 ## Unreleased
 
+- Check recovered files against an existing database with `--check-integrity` and `--original-directory` (#54)
 - Migrate linting from ESLint to Oxlint with nursery rules enabled
 - Remove ESLint, eslint-config-paazmaya, and related dependencies
 
