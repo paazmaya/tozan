@@ -1,27 +1,24 @@
 {
   "compilerOptions": {
-    "module": "es2020",
-    "lib": [
-      "es2020"
-    ],
+    "declaration": true,
+    "declarationMap": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmitOnError": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": true,
+    "target": "ES2023",
     "types": [
       "node"
     ],
-    "noImplicitAny": true,
-    "noImplicitThis": true,
-    "strictNullChecks": true,
-    "strict": true,
-    "declaration": true,
-    "emitDeclarationOnly": true,
-    "outDir": "types",
-    "allowJs": true,
-    "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
-    "ignoreDeprecations": "6.0",
-    "moduleResolution": "node"
+    "verbatimModuleSyntax": true
   },
   "include": [
-    "lib/*.js",
-    "index.js"
+    "src/**/*.ts"
   ]
 }

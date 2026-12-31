@@ -27,21 +27,8 @@ Install via `npm`, as a global command line utility:
 [sudo] npm install --global tozan
 ```
 
-Please note that while in Linux and with `sudo`, some of the dependencies might fail to install,
-which can be fixed in some case by `sudo npm install --global --unsafe-perm tozan`.
-See more details about the `unsafe-perm` option at [docs.npmjs.com](https://docs.npmjs.com/misc/config#unsafe-perm).
-
-The SHA hash is calculated with [OpenSSL](https://www.openssl.org/), specifically with its [`openssl dgst`](<https://wiki.openssl.org/index.php/Manual:Dgst(1)>) command, hence it needs to be available in the `PATH`.
-
-The existence of OpenSSL can be checked with the command `openssl version`, which should output something similar to (example in macOS):
-
-```sh
-LibreSSL 2.8.3
-```
-
-In case the installed OpenSSL does not support the default hashing algorithm (SHA-256),
-the hash algorithm need to be defined via command line options.
-The supported digest algorithms can be seen with the command `openssl list -digest-algorithms`.
+Tozan has no native add-on or OpenSSL dependency. Hashes are calculated with the
+runtime's `node:crypto` implementation, and metadata is stored with `node:sqlite`.
 
 ## Command line options
 
@@ -59,13 +46,14 @@ tozan [options] <directory>
   -h, --help              Help and usage instructions
   -V, --version           Version number
   -D, --database String   SQLite database to use - default: :memory:
-  -H, --hash String       Hashing algorithm understood by OpenSSL - default: sha1
+  -H, --hash String       Hashing algorithm - default: sha1
   -i, --ignore-dot-files  Ignore files and directories that begin with a dot
 
 Version 6.0.0
 ```
 
-For more information on the possible database file options, [see `sqlite3` documentation for the `filename` parameter](https://github.com/JoshuaWise/better-sqlite3/wiki/API#new-databasepath-options).
+The database path uses SQLite's usual filename rules. The special path `:memory:`
+creates an in-memory database.
 
 ## Using programmatically
 
@@ -82,31 +70,38 @@ import tozan from 'tozan';
 
 tozan('directory-for-scanning', {
   ignoreDotFiles: true, // Ignore files and directories that begin with a dot
-  algorithm: 'sha512' // Hash algorithm to use
+  algorithm: 'sha512', // Hash algorithm to use
   database: 'tozan-meta.sqlite' // Possible database file to be used with SQLite
 });
 ```
 
-Clearest example of the usage is in [the command line interface](./bin/tozan.js).
+The default algorithm is SHA-1. Explicitly passing an empty or `null` algorithm
+uses SHA-256 for compatibility with OpenSSL's empty-algorithm default. Algorithm
+availability follows the runtime's `node:crypto` implementation; unsupported
+algorithms return `false` for that file rather than stopping the whole scan.
 
-## Speed comparison between hashing algorithms
+The package is strict TypeScript ESM at runtime and includes declarations and
+source maps. Existing `tozan/lib/*.js` import paths remain available as
+compatibility subpath exports.
 
-These numbers are from running `time node bin/tozan.js --hash [algorithm] node_modules` with different algorithms.
-At the time the `node_modules` folder contained total of 11410 files.
+## Node.js, Bun, and Deno
 
-| Algorithm     | Time       |
-| ------------- | ---------- |
-| `md4`         | 1m 11.409s |
-| `md5`         | 1m 16.059s |
-| `sha1`        | 1m 13.361s |
-| `sha256`      | 1m 12.263s |
-| `sha384`      | 1m 15.404s |
-| `sha512`      | 1m 11.746s |
-| `streebog512` | 1m 11.888s |
-| `whirlpool`   | 1m 8.089s  |
+Node.js 24.12+, Bun 1.4.5+, and Deno 2.9.10+ are release-tested. Run all
+representative package and CLI probes with `npm run probe:runtimes`.
 
-Looks like the differences are not that big. Feel free to add and update the comparison with
-more data and more alternatives.
+For a manual Deno test, use narrowly scoped permissions:
+
+```sh
+npm run build
+deno run --allow-read=. --allow-write=./tozan.sqlite \
+  ./dist/bin/tozan.js --database ./tozan.sqlite .
+```
+
+Allowing the database's parent directory rather than a single file may be needed
+when SQLite creates sidecar files. Package consumers should grant only the read
+paths they scan and the write path containing their database. Add
+`--allow-env` only if the selected Deno version's Node compatibility layer
+requests a specific environment variable; do not use `--allow-all`.
 
 ## Contributing
 
@@ -119,10 +114,35 @@ npm install
 npm run lint
 ```
 
-Unit tests are written with [`tape`](https://github.com/substack/tape) and can be executed with `npm test`.
-Code coverage is inspected with [`c8`](https://github.com/bcoe/c8) and
-can be executed with `npm run coverage` after running `npm test`.
-Please make sure it is over 90% at all times.
+The TypeScript tests use Node's `node:test` type stripping and can be executed
+with `npm test`. Run `npm run check` for type checking, linting, coverage,
+package-content checks, and Node.js/Bun/Deno runtime probes. Coverage
+thresholds are 90% for lines and functions and 80% for branches.
+The generated `dist` directory is ignored by source control. Run
+`npm run build` before an explicit package or publish operation; `.npmignore`
+allows the compiled package files through the npm `files` allowlist.
+
+The emitted package and CLI are release-tested on Node.js 24.12+, Bun 1.4.5+,
+and Deno 2.9.10+. Deno receives read/write permissions for fixture files and
+the temporary SQLite database. Hashing and database persistence use
+`node:crypto` and `node:sqlite` compatibility modules rather than native addons.
+
+## Releasing
+
+The repository intentionally keeps `ignore-scripts=true`. Before publishing:
+
+1. Update the package version and this changelog.
+2. Run `npm ci --ignore-scripts` and `npm run check`. This performs type
+   checking, linting, coverage, package-content inspection, and Node.js/Bun/Deno
+   API and CLI probes.
+3. Run `npm run build` explicitly, then create a tarball with
+   `npm pack --pack-destination <temporary-directory>`.
+4. Verify that the archive contains `dist/index.js`, declarations/maps,
+   `dist/bin/tozan.js`, and the compatibility `dist/lib/*.js` exports.
+5. Publish the verified artifact with `npm publish --ignore-scripts`.
+
+`prepack` builds only when lifecycle scripts are explicitly enabled; it is not
+part of the normal release path under the committed npm configuration.
 
 ## Version history
 

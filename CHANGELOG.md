@@ -6,9 +6,23 @@ It follows the guidance from https://keepachangelog.com/en/1.0.0/.
 ## Unreleased
 
 - Prevent symbolic link directory cycles from returning duplicate files #807
+- Convert the runtime and CLI to strict TypeScript ESM with emitted declarations
+  and source maps
+- Replace `better-sqlite3` with the Node.js `node:sqlite` `DatabaseSync` API
+- Replace OpenSSL subprocess hashing with `node:crypto`
+- Convert the test suite to `node:test`, add coverage thresholds, and add Node.js,
+  Bun, and Deno API/CLI probes to the existing CI job, reusing its checkout,
+  dependency installation, and build
+- Preserve the SHA-1 default, legacy SQLite schema migration, compatibility
+  subpath exports, and SHA-256 behavior for empty or null algorithms
+- Add persisted database round-trip and non-mutating input tests; 21 tests are
+  enforced with 90% line/function and 80% branch coverage thresholds
+- Add explicit package exports and package-content checks for compiled output
+- Ignore generated `dist` in source control and require an explicit
+  `npm run build` before packing or publishing because `.npmrc` disables
+  lifecycle scripts
 - Migrate linting from ESLint to Oxlint with nursery rules enabled
 - Remove ESLint, eslint-config-paazmaya, and related dependencies
-
 - Minimum supported Node.js version lifted from `22.11.0` to `24.12.0`
 
 ## `v8.0.0` (2024-12-21)
