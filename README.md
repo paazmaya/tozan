@@ -43,17 +43,38 @@ The most recent major version has the similar output to the following:
 ```sh
 tozan [options] <directory>
 
-  -h, --help              Help and usage instructions
-  -V, --version           Version number
-  -D, --database String   SQLite database to use - default: :memory:
-  -H, --hash String       Hashing algorithm - default: sha1
-  -i, --ignore-dot-files  Ignore files and directories that begin with a dot
+  -h, --help                   Help and usage instructions
+  -V, --version                Version number
+  -D, --database String        SQLite database to use - default: :memory:
+  -C, --check-integrity        Check files against an existing database without updating it
+      --original-directory String
+                               Original directory in the database when checking recovered files
+  -H, --hash String            Hashing algorithm - default: sha1
+  -i, --ignore-dot-files       Ignore files and directories that begin with a dot
 
-Version 6.0.0
+Version 8.0.0
 ```
 
 The database path uses SQLite's usual filename rules. The special path `:memory:`
 creates an in-memory database.
+
+## Checking recovered files
+
+Use `--check-integrity` (`-C`) with the same database and hash algorithm used
+for indexing. If the files were recovered to a different directory, provide
+the old path with `--original-directory`. The original directory does not need
+to exist.
+
+```sh
+tozan -D photos.sqlite -H sha256 /old/photos
+tozan -C -D photos.sqlite -H sha256 --original-directory /old/photos /recovered/photos
+```
+
+This checks `/recovered/photos/trip/1.jpg` against the entry for
+`/old/photos/trip/1.jpg`. Only files present in the recovered directory are
+checked, so a partial recovery is valid. The database is opened read-only. The
+command exits with status 1 if a file is unlisted, unreadable or changed, or if
+there are no files to check.
 
 ## Using programmatically
 
@@ -74,6 +95,9 @@ tozan('directory-for-scanning', {
   database: 'tozan-meta.sqlite' // Possible database file to be used with SQLite
 });
 ```
+
+Pass `checkIntegrity: true` and optionally `originalDirectory` to check files.
+The return value is `true` when all checked files match.
 
 The default algorithm is SHA-1. Explicitly passing an empty or `null` algorithm
 uses SHA-256 for compatibility with OpenSSL's empty-algorithm default. Algorithm

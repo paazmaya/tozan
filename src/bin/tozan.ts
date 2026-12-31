@@ -28,11 +28,14 @@ if (!isPackageMetadata(packageValue)) {
 
 const help = `${packageValue.name} [options] <directory>
 
-  -h, --help              Help and usage instructions
-  -V, --version           Version number
-  -D, --database String   SQLite database to use - default: ${constants.DEFAULT_DATABASE}
-  -H, --hash String       Hashing algorithm - default: ${constants.DEFAULT_ALG}
-  -i, --ignore-dot-files  Ignore files and directories that begin with a dot
+  -h, --help                   Help and usage instructions
+  -V, --version                Version number
+  -D, --database String        SQLite database to use - default: ${constants.DEFAULT_DATABASE}
+  -C, --check-integrity        Check files against an existing database without updating it
+      --original-directory String
+                               Original directory in the database when checking recovered files
+  -H, --hash String            Hashing algorithm - default: ${constants.DEFAULT_ALG}
+  -i, --ignore-dot-files       Ignore files and directories that begin with a dot
 
 Version ${packageValue.version}`;
 
@@ -61,6 +64,8 @@ const main = (): void => {
           short: 'H',
           default: constants.DEFAULT_ALG
         },
+        'check-integrity': { type: 'boolean', short: 'C' },
+        'original-directory': { type: 'string' },
         'ignore-dot-files': { type: 'boolean', short: 'i' }
       }
     });
@@ -95,8 +100,12 @@ const main = (): void => {
     return;
   }
 
-  tozan(directory, {
+  const success = tozan(directory, {
     ignoreDotFiles: options['ignore-dot-files'] === true,
+    checkIntegrity: options['check-integrity'] === true,
+    originalDirectory: typeof options['original-directory'] === 'string'
+      ? path.resolve(options['original-directory'])
+      : undefined,
     algorithm: typeof options.hash === 'string'
       ? options.hash
       : constants.DEFAULT_ALG,
@@ -104,6 +113,9 @@ const main = (): void => {
       ? options.database
       : constants.DEFAULT_DATABASE
   });
+  if (!success) {
+    process.exitCode = 1;
+  }
 };
 
 main();

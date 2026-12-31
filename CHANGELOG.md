@@ -5,6 +5,8 @@ It follows the guidance from https://keepachangelog.com/en/1.0.0/.
 
 ## Unreleased
 
+- Check recovered files against an existing database with `--check-integrity`
+  and `--original-directory` #54
 - Prevent symbolic link directory cycles from returning duplicate files #807
 - Convert the runtime and CLI to strict TypeScript ESM with emitted declarations
   and source maps

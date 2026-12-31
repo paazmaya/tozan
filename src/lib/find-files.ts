@@ -24,7 +24,7 @@ const findFiles = (
 
   return items
     .map((item) => path.join(directory, item))
-    .filter(canAccessFile)
+    .filter((item) => options.strict === true || canAccessFile(item))
     .flatMap((item) => {
       const stat = statSync(item);
       if (stat.isDirectory()) {
